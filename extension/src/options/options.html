@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extension Options</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+        color: #111;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font: inherit;
+        box-sizing: border-box;
+      }
+      button {
+        margin-top: 12px;
+        background: #065fd4;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font: inherit;
+        cursor: pointer;
+      }
+      #status {
+        margin-top: 12px;
+        color: #0a7a28;
+      }
+      p {
+        color: #555;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>YouTube Dislikes + Comments</h1>
+    <p>
+      This username appears on comments you post on videos with comments
+      disabled.
+    </p>
+    <form id="options-form">
+      <label for="username">Default username</label>
+      <input
+        id="username"
+        name="username"
+        maxlength="30"
+        placeholder="Your display name"
+      />
+      <button type="submit">Save</button>
+    </form>
+    <p id="status" hidden>Saved.</p>
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

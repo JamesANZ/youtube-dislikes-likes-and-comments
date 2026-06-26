@@ -1,0 +1,155 @@
+.ydlc-panel {
+  font-family: "Roboto", "Arial", sans-serif;
+  color: #f1f1f1;
+  background: #0f0f0f;
+  border: 1px solid #3f3f3f;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 8px 0 16px;
+}
+
+.ydlc-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ydlc-panel-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.ydlc-panel-badge {
+  font-size: 12px;
+  color: #aaa;
+  background: #272727;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.ydlc-panel-toggle {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.ydlc-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ydlc-compose input,
+.ydlc-compose textarea {
+  background: #121212;
+  border: 1px solid #3f3f3f;
+  border-radius: 8px;
+  color: #f1f1f1;
+  padding: 10px 12px;
+  font: inherit;
+  resize: vertical;
+}
+
+.ydlc-compose textarea {
+  min-height: 72px;
+}
+
+.ydlc-compose button,
+.ydlc-vote-btn {
+  background: #3ea6ff;
+  color: #0f0f0f;
+  border: none;
+  border-radius: 18px;
+  padding: 8px 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ydlc-compose button:disabled,
+.ydlc-vote-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ydlc-error {
+  color: #ff6b6b;
+  font-size: 13px;
+}
+
+.ydlc-config-warning {
+  color: #ffcc00;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.ydlc-comment {
+  border-top: 1px solid #272727;
+  padding: 12px 0;
+}
+
+.ydlc-comment-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.ydlc-comment-username {
+  font-weight: 500;
+}
+
+.ydlc-comment-time {
+  color: #aaa;
+}
+
+.ydlc-comment-body {
+  margin-bottom: 8px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ydlc-comment-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ydlc-vote-btn {
+  background: #272727;
+  color: #f1f1f1;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.ydlc-vote-btn.active-like {
+  background: #065fd4;
+}
+
+.ydlc-vote-btn.active-dislike {
+  background: #606060;
+}
+
+.ydlc-ratio {
+  color: #aaa;
+  font-size: 12px;
+}
+
+.ydlc-empty {
+  color: #aaa;
+  font-size: 14px;
+  padding: 8px 0;
+}
+
+.ydlc-panel.minimized .ydlc-compose,
+.ydlc-panel.minimized .ydlc-comments,
+.ydlc-panel.minimized .ydlc-config-warning {
+  display: none;
+}

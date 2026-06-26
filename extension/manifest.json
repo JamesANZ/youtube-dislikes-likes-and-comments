@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Dislikes + Comments",
+  "version": "1.0.0",
+  "description": "Restore YouTube dislikes and add shared comments on videos with comments disabled.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://returnyoutubedislikeapi.com/*",
+    "https://*.supabase.co/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.ts",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.youtube.com/watch*",
+        "*://www.youtube.com/shorts/*",
+        "*://m.youtube.com/watch*"
+      ],
+      "js": ["src/content/index.ts"],
+      "css": ["src/content/panel.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "src/options/options.html",
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "YouTube Dislikes + Comments"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["src/lib/yt-data-page.js"],
+      "matches": ["*://*.youtube.com/*"]
+    }
+  ]
+}

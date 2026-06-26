@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Dislikes + Comments</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        width: 280px;
+        margin: 0;
+        padding: 16px;
+        color: #111;
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 0 0 8px;
+        color: #444;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .status {
+        display: inline-block;
+        background: #e8f5e9;
+        color: #1b5e20;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+      a {
+        color: #065fd4;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>YouTube Dislikes + Comments</h1>
+    <div class="status">Dislikes active</div>
+    <p>Username: <strong id="username">—</strong></p>
+    <p id="supabase-status"></p>
+    <a href="#" id="open-options">Open options</a>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
