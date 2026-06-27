@@ -1,77 +1,165 @@
-.ydlc-panel {
+/* Hide native disabled-comments UI when extension panel is active */
+ytd-comments.ydlc-active #sections,
+ytd-comments.ydlc-active ytd-message-renderer,
+ytd-comments.ydlc-active #message,
+ytd-comments.ydlc-active #empty-state,
+ytd-comments.ydlc-active ytd-comments-header-renderer#header {
+  display: none !important;
+}
+
+.ydlc-comments-root {
   font-family: "Roboto", "Arial", sans-serif;
   color: #f1f1f1;
-  background: #0f0f0f;
-  border: 1px solid #3f3f3f;
-  border-radius: 12px;
-  padding: 16px;
-  margin: 8px 0 16px;
+  padding: 0 0 16px;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.ydlc-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+.ydlc-comments-header {
+  margin-bottom: 24px;
 }
 
-.ydlc-panel-title {
-  font-size: 16px;
+.ydlc-comments-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #f1f1f1;
+}
+
+.ydlc-comments-count {
   font-weight: 500;
 }
 
-.ydlc-panel-badge {
+.ydlc-comments-notice {
+  display: block;
+  margin-top: 6px;
   font-size: 12px;
   color: #aaa;
-  background: #272727;
-  padding: 4px 8px;
-  border-radius: 999px;
 }
 
-.ydlc-panel-toggle {
-  background: transparent;
-  border: none;
-  color: #aaa;
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.ydlc-compose {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.ydlc-config-warning {
+  color: #ffcc00;
+  font-size: 13px;
   margin-bottom: 16px;
 }
 
-.ydlc-compose input,
-.ydlc-compose textarea {
-  background: #121212;
-  border: 1px solid #3f3f3f;
-  border-radius: 8px;
+/* Comment box — mirrors YouTube simplebox layout */
+.ydlc-simplebox {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.ydlc-simplebox-avatar,
+.ydlc-thread-avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #065fd4;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 500;
+  user-select: none;
+}
+
+.ydlc-simplebox-fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.ydlc-username-input {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin-bottom: 8px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #3f3f3f;
   color: #f1f1f1;
-  padding: 10px 12px;
+  padding: 4px 0;
   font: inherit;
-  resize: vertical;
+  font-size: 13px;
+  outline: none;
 }
 
-.ydlc-compose textarea {
-  min-height: 72px;
+.ydlc-username-input:focus {
+  border-bottom-color: #aaa;
 }
 
-.ydlc-compose button,
-.ydlc-vote-btn {
-  background: #3ea6ff;
-  color: #0f0f0f;
+.ydlc-username-input::placeholder {
+  color: #717171;
+}
+
+.ydlc-input-shell {
+  border-bottom: 1px solid transparent;
+}
+
+.ydlc-simplebox-active .ydlc-input-shell {
+  border-bottom-color: #3f3f3f;
+}
+
+.ydlc-comment-input {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #f1f1f1;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+}
+
+.ydlc-comment-input::placeholder {
+  color: #aaa;
+}
+
+.ydlc-simplebox-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ydlc-cancel-btn,
+.ydlc-submit-btn {
   border: none;
   border-radius: 18px;
   padding: 8px 16px;
+  font: inherit;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
-.ydlc-compose button:disabled,
-.ydlc-vote-btn:disabled {
+.ydlc-cancel-btn {
+  background: transparent;
+  color: #f1f1f1;
+}
+
+.ydlc-cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ydlc-submit-btn {
+  background: #3ea6ff;
+  color: #0f0f0f;
+}
+
+.ydlc-submit-btn:hover:not(:disabled) {
+  background: #65b8ff;
+}
+
+.ydlc-submit-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -79,77 +167,103 @@
 .ydlc-error {
   color: #ff6b6b;
   font-size: 13px;
+  margin-top: 8px;
 }
 
-.ydlc-config-warning {
-  color: #ffcc00;
-  font-size: 13px;
-  margin-bottom: 12px;
+/* Comment threads */
+.ydlc-comment-threads {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.ydlc-comment {
-  border-top: 1px solid #272727;
-  padding: 12px 0;
+.ydlc-comment-thread {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.ydlc-thread-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .ydlc-comment-meta {
   display: flex;
   gap: 8px;
-  align-items: center;
-  margin-bottom: 6px;
+  align-items: baseline;
+  margin-bottom: 4px;
   font-size: 13px;
 }
 
 .ydlc-comment-username {
   font-weight: 500;
+  color: #f1f1f1;
 }
 
 .ydlc-comment-time {
   color: #aaa;
+  font-size: 12px;
 }
 
 .ydlc-comment-body {
   margin-bottom: 8px;
   line-height: 1.4;
+  font-size: 14px;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .ydlc-comment-actions {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   align-items: center;
   flex-wrap: wrap;
 }
 
 .ydlc-vote-btn {
-  background: #272727;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
   color: #f1f1f1;
-  padding: 6px 12px;
+  padding: 6px 10px;
+  border-radius: 18px;
   font-size: 13px;
+  cursor: pointer;
+}
+
+.ydlc-vote-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ydlc-vote-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
 }
 
 .ydlc-vote-btn.active-like {
-  background: #065fd4;
+  color: #3ea6ff;
 }
 
 .ydlc-vote-btn.active-dislike {
-  background: #606060;
+  color: #aaa;
+}
+
+.ydlc-vote-icon {
+  font-size: 14px;
+  line-height: 1;
 }
 
 .ydlc-ratio {
   color: #aaa;
   font-size: 12px;
+  margin-left: 4px;
 }
 
 .ydlc-empty {
   color: #aaa;
   font-size: 14px;
-  padding: 8px 0;
-}
-
-.ydlc-panel.minimized .ydlc-compose,
-.ydlc-panel.minimized .ydlc-comments,
-.ydlc-panel.minimized .ydlc-config-warning {
-  display: none;
+  padding: 8px 0 8px 56px;
 }

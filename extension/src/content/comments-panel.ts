@@ -14,9 +14,10 @@ import {
 } from "../lib/storage";
 import { validateCommentBody, validateUsername } from "../lib/url-filter";
 
-const PANEL_ID = "ydlc-comments-panel";
+const ROOT_ID = "ydlc-comments-root";
 
 let panelEl: HTMLElement | null = null;
+let commentsHost: HTMLElement | null = null;
 let currentVideoId: string | null = null;
 
 function formatRelativeTime(iso: string): string {
@@ -27,62 +28,122 @@ function formatRelativeTime(iso: string): string {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  if (days < 7) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString();
 }
 
-function getCommentsContainer(): HTMLElement | null {
-  return (
-    document.querySelector("#comments #sections") ??
-    document.querySelector("#comments")
-  );
+function avatarInitial(username: string): string {
+  const trimmed = username.trim();
+  return trimmed ? trimmed.charAt(0).toUpperCase() : "?";
+}
+
+function getCommentsHost(): HTMLElement | null {
+  return document.querySelector("ytd-comments");
+}
+
+function mountPoint(host: HTMLElement): HTMLElement {
+  return host.querySelector("#sections") ?? host;
 }
 
 function ensurePanel(): HTMLElement {
   if (panelEl) return panelEl;
 
   panelEl = document.createElement("div");
-  panelEl.id = PANEL_ID;
-  panelEl.className = "ydlc-panel";
+  panelEl.id = ROOT_ID;
+  panelEl.className = "ydlc-comments-root";
   panelEl.innerHTML = `
-    <div class="ydlc-panel-header">
-      <div>
-        <div class="ydlc-panel-title">Extension Comments</div>
-        <div class="ydlc-panel-badge">Comments are turned off on this video</div>
-      </div>
-      <button class="ydlc-panel-toggle" type="button" aria-label="Minimize panel">−</button>
+    <div class="ydlc-comments-header">
+      <h2 class="ydlc-comments-title">
+        <span class="ydlc-comments-count">0</span> Comments
+      </h2>
+      <span class="ydlc-comments-notice">Native comments are turned off — extension comments below</span>
     </div>
     <div class="ydlc-config-warning" hidden></div>
-    <form class="ydlc-compose">
-      <input type="text" name="username" placeholder="Username" maxlength="30" />
-      <textarea name="body" placeholder="Add a comment..." maxlength="500"></textarea>
-      <div class="ydlc-error" hidden></div>
-      <button type="submit">Comment</button>
+    <form class="ydlc-simplebox">
+      <div class="ydlc-simplebox-avatar" aria-hidden="true">?</div>
+      <div class="ydlc-simplebox-fields">
+        <input
+          type="text"
+          name="username"
+          class="ydlc-username-input"
+          placeholder="Your username"
+          maxlength="30"
+          autocomplete="off"
+        />
+        <div class="ydlc-input-shell">
+          <textarea
+            name="body"
+            class="ydlc-comment-input"
+            placeholder="Add a comment..."
+            maxlength="500"
+            rows="1"
+          ></textarea>
+        </div>
+        <div class="ydlc-simplebox-actions" hidden>
+          <button type="button" class="ydlc-cancel-btn">Cancel</button>
+          <button type="submit" class="ydlc-submit-btn">Comment</button>
+        </div>
+        <div class="ydlc-error" hidden></div>
+      </div>
     </form>
-    <div class="ydlc-comments"></div>
+    <div class="ydlc-comment-threads"></div>
   `;
 
-  const toggle = panelEl.querySelector<HTMLButtonElement>(".ydlc-panel-toggle");
-  toggle?.addEventListener("click", () => {
-    panelEl?.classList.toggle("minimized");
-    if (toggle) {
-      toggle.textContent = panelEl?.classList.contains("minimized") ? "+" : "−";
-    }
-  });
+  const form = panelEl.querySelector<HTMLFormElement>(".ydlc-simplebox")!;
+  const usernameInput = form.querySelector<HTMLInputElement>(
+    "input[name='username']",
+  )!;
+  const bodyInput = form.querySelector<HTMLTextAreaElement>(
+    "textarea[name='body']",
+  )!;
+  const avatar = form.querySelector<HTMLElement>(".ydlc-simplebox-avatar")!;
+  const actions = form.querySelector<HTMLElement>(".ydlc-simplebox-actions")!;
+  const cancelBtn = form.querySelector<HTMLButtonElement>(".ydlc-cancel-btn")!;
 
-  const form = panelEl.querySelector<HTMLFormElement>(".ydlc-compose");
-  form?.addEventListener("submit", (event) => {
+  const syncAvatar = () => {
+    avatar.textContent = avatarInitial(usernameInput.value);
+  };
+
+  const showActions = () => {
+    actions.hidden = false;
+    form.classList.add("ydlc-simplebox-active");
+    bodyInput.rows = 3;
+  };
+
+  const hideActions = () => {
+    actions.hidden = true;
+    form.classList.remove("ydlc-simplebox-active");
+    bodyInput.rows = 1;
+    bodyInput.value = "";
+    const errorEl = form.querySelector<HTMLElement>(".ydlc-error");
+    if (errorEl) errorEl.hidden = true;
+  };
+
+  usernameInput.addEventListener("input", syncAvatar);
+  bodyInput.addEventListener("focus", showActions);
+  bodyInput.addEventListener("input", () => {
+    if (bodyInput.value.trim()) showActions();
+  });
+  cancelBtn.addEventListener("click", hideActions);
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    void handleSubmit(form);
+    void handleSubmit(form, hideActions);
   });
 
   return panelEl;
 }
 
-async function handleSubmit(form: HTMLFormElement): Promise<void> {
+function updateCommentCount(count: number): void {
+  const countEl = panelEl?.querySelector<HTMLElement>(".ydlc-comments-count");
+  if (countEl) countEl.textContent = String(count);
+}
+
+async function handleSubmit(
+  form: HTMLFormElement,
+  resetForm: () => void,
+): Promise<void> {
   const errorEl = form.querySelector<HTMLElement>(".ydlc-error");
-  const submitBtn = form.querySelector<HTMLButtonElement>(
-    "button[type='submit']",
-  );
+  const submitBtn = form.querySelector<HTMLButtonElement>(".ydlc-submit-btn");
   const usernameInput = form.querySelector<HTMLInputElement>(
     "input[name='username']",
   );
@@ -112,7 +173,7 @@ async function handleSubmit(form: HTMLFormElement): Promise<void> {
   try {
     await postComment(currentVideoId, username, body);
     await setUsername(username);
-    bodyInput.value = "";
+    resetForm();
     await renderComments(currentVideoId);
   } catch (err) {
     errorEl.textContent =
@@ -127,7 +188,7 @@ async function renderCommentItem(
   comment: CommentWithVotes,
 ): Promise<HTMLElement> {
   const item = document.createElement("div");
-  item.className = "ydlc-comment";
+  item.className = "ydlc-comment-thread";
   item.dataset.commentId = comment.id;
 
   const existingVote = await hasVoted(comment.id);
@@ -137,18 +198,30 @@ async function renderCommentItem(
       : "No votes yet";
 
   item.innerHTML = `
-    <div class="ydlc-comment-meta">
-      <span class="ydlc-comment-username"></span>
-      <span class="ydlc-comment-time"></span>
-    </div>
-    <div class="ydlc-comment-body"></div>
-    <div class="ydlc-comment-actions">
-      <button class="ydlc-vote-btn ydlc-like-btn" type="button">👍 <span class="ydlc-like-count">0</span></button>
-      <button class="ydlc-vote-btn ydlc-dislike-btn" type="button">👎 <span class="ydlc-dislike-count">0</span></button>
-      <span class="ydlc-ratio"></span>
+    <div class="ydlc-thread-avatar" aria-hidden="true"></div>
+    <div class="ydlc-thread-main">
+      <div class="ydlc-comment-meta">
+        <span class="ydlc-comment-username"></span>
+        <span class="ydlc-comment-time"></span>
+      </div>
+      <div class="ydlc-comment-body"></div>
+      <div class="ydlc-comment-actions">
+        <button class="ydlc-vote-btn ydlc-like-btn" type="button" aria-label="Like">
+          <span class="ydlc-vote-icon">👍</span>
+          <span class="ydlc-like-count">0</span>
+        </button>
+        <button class="ydlc-vote-btn ydlc-dislike-btn" type="button" aria-label="Dislike">
+          <span class="ydlc-vote-icon">👎</span>
+          <span class="ydlc-dislike-count">0</span>
+        </button>
+        <span class="ydlc-ratio"></span>
+      </div>
     </div>
   `;
 
+  item.querySelector(".ydlc-thread-avatar")!.textContent = avatarInitial(
+    comment.username,
+  );
   item.querySelector(".ydlc-comment-username")!.textContent = comment.username;
   item.querySelector(".ydlc-comment-time")!.textContent = formatRelativeTime(
     comment.created_at,
@@ -217,17 +290,22 @@ async function handleVote(
 async function renderComments(videoId: string): Promise<void> {
   if (!panelEl) return;
 
-  const listEl = panelEl.querySelector(".ydlc-comments");
+  const listEl = panelEl.querySelector(".ydlc-comment-threads");
   if (!listEl) return;
 
   listEl.innerHTML = "";
 
-  if (!isSupabaseConfigured()) return;
+  if (!isSupabaseConfigured()) {
+    updateCommentCount(0);
+    return;
+  }
 
   try {
     const comments = await fetchComments(videoId);
+    updateCommentCount(comments.length);
+
     if (comments.length === 0) {
-      listEl.innerHTML = `<div class="ydlc-empty">No comments yet. Be the first!</div>`;
+      listEl.innerHTML = `<div class="ydlc-empty">No comments yet. Be the first to comment.</div>`;
       return;
     }
 
@@ -235,6 +313,7 @@ async function renderComments(videoId: string): Promise<void> {
       listEl.appendChild(await renderCommentItem(comment));
     }
   } catch {
+    updateCommentCount(0);
     listEl.innerHTML = `<div class="ydlc-error">Failed to load comments.</div>`;
   }
 }
@@ -244,14 +323,32 @@ async function populateUsernameField(): Promise<void> {
   const usernameInput = panelEl.querySelector<HTMLInputElement>(
     "input[name='username']",
   );
+  const avatar = panelEl.querySelector<HTMLElement>(".ydlc-simplebox-avatar");
   if (!usernameInput || usernameInput.value) return;
-  usernameInput.value = await getUsername();
+
+  const username = await getUsername();
+  usernameInput.value = username;
+  if (avatar) avatar.textContent = avatarInitial(username);
+}
+
+function activateHost(host: HTMLElement, panel: HTMLElement): void {
+  host.classList.add("ydlc-active");
+
+  if (!panel.isConnected) {
+    const anchor = mountPoint(host);
+    anchor.insertAdjacentElement("beforebegin", panel);
+  }
+}
+
+function deactivateHost(host: HTMLElement | null): void {
+  host?.classList.remove("ydlc-active");
 }
 
 export async function showCommentsPanel(videoId: string): Promise<void> {
-  const container = getCommentsContainer();
-  if (!container) return;
+  const host = getCommentsHost();
+  if (!host) return;
 
+  commentsHost = host;
   currentVideoId = videoId;
   const panel = ensurePanel();
 
@@ -259,28 +356,29 @@ export async function showCommentsPanel(videoId: string): Promise<void> {
   if (warning) {
     if (!isSupabaseConfigured()) {
       warning.textContent =
-        "Supabase is not configured. Comments are read-only until you set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY and rebuild.";
+        "Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, then rebuild.";
       warning.hidden = false;
-      const form = panel.querySelector<HTMLFormElement>(".ydlc-compose");
-      form?.querySelector("button")?.setAttribute("disabled", "true");
+      panel
+        .querySelector<HTMLFormElement>(".ydlc-simplebox")
+        ?.querySelector(".ydlc-submit-btn")
+        ?.setAttribute("disabled", "true");
     } else {
       warning.hidden = true;
       panel
-        .querySelector<HTMLFormElement>(".ydlc-compose button")
+        .querySelector<HTMLButtonElement>(".ydlc-submit-btn")
         ?.removeAttribute("disabled");
     }
   }
 
-  if (!panel.parentElement) {
-    container.prepend(panel);
-  }
-
+  activateHost(host, panel);
   await populateUsernameField();
   await renderComments(videoId);
 }
 
 export function hideCommentsPanel(): void {
   currentVideoId = null;
+  deactivateHost(commentsHost);
+  commentsHost = null;
   panelEl?.remove();
   panelEl = null;
 }
